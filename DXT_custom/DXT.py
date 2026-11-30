@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import tqdm
 import matplotlib
-matplotlib.use('Agg')  # 画面表示なしでファイル出力のみ
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 plt.rcParams['font.family']       = 'Times New Roman'
@@ -32,11 +32,11 @@ from output import OUTPUT_MOVIE, OUTPUT_CSV, OUTPUT_TRAJ, OUTPUT_OVERVIEW
 from ports import *
 
 ### switch the output mode
-ALL_FILE_READ = 0 # read initial csv to get the target files 0:ON, 1:OFF（OFF時は output/<船名>/cache から読込）
-MOVIE_SW      = 1 # show movies of each day's selected OS    0:ON, 1:OFF
+ALL_FILE_READ = 1 # read initial csv to get the target files 0:ON, 1:OFF（OFF時は output/<船名>/cache から読込）
+MOVIE_SW      = 0 # show movies of each day's selected OS    0:ON, 1:OFF
 CSV_SW        = 1 # show csv files of each day's selected OS 0:ON, 1:OFF
 TRAJ_SW       = 1 # plot trajectories of each day            0:ON, 1:OFF
-OVERVIEW_SW   = 0 # plot all days' trajectory in a figure    0:ON, 1:OFF
+OVERVIEW_SW   = 1 # plot all days' trajectory in a figure    0:ON, 1:OFF
 
 CHECK_CONTINUITY = True # True: 日付が連続していないcsv同士は連結しない
 
