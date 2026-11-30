@@ -2,6 +2,7 @@
 /raw_datas/*
 !/raw_datas/terrain/
 /raw_datas/terrain/*
+!/raw_datas/terrain/plot_terrain.py
 !/raw_datas/terrain/manual/
 
 # 出力結果
