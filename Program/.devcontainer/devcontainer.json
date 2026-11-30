@@ -1,0 +1,23 @@
+{
+	"name": "Python Sample",
+	// Dockerfileでイメージ・コンテナを作成
+	"dockerFile": "Dockerfile",
+	// リモート先のVS Codeにインストールする拡張機能
+	"extensions": [
+		"ms-python.python",
+		"mechatroner.rainbow-csv",
+		"jumpinjackie.vscode-map-preview",
+		"visualstudioexptteam.vscodeintellicode",
+		"donjayamanne.git-extension-pack",
+		"ms-python.vscode-pylance",
+		"coenraads.bracket-pair-colorizer-2",
+		"shardulm94.trailing-spaces",
+		"ms-ceintl.vscode-language-pack-ja"
+	],
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+    // "forwardPorts": [],
+    // Use 'postCreateCommand' to run commands after the container is created.
+    "postCreateCommand": "pip3 install -r requirements.txt"
+    // Comment out connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
+    // "remoteUser": "vscode"
+}

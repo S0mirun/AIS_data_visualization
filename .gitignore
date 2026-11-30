@@ -1,0 +1,25 @@
+# raw_datas
+/raw_datas/*
+!/raw_datas/terrain/
+/raw_datas/terrain/*
+!/raw_datas/terrain/manual/
+
+# 出力結果
+/output/
+
+# キャッシュ（計算結果）
+/DXT_custom/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
