@@ -1,6 +1,3 @@
-### DXT.py の出力（csv, 航跡図, 全体図, 動画）
-# 元: Program/Output.py のうちデータ切り取り結果の出力に関係する関数のみ
-# 地図は raw_datas/terrain の海岸線（terrain.plot_terrain）で描画する
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -19,6 +16,7 @@ import tqdm
 
 from input_data import CONVERT_LATLONG_FROM_D_TO_DM, INPUT_DATA
 from terrain import plot_terrain
+from buoy import plot_buoys
 
 plt.rcParams['font.family']       = 'Times New Roman'
 plt.rcParams['xtick.direction']   = 'in'
@@ -33,13 +31,13 @@ plt.rcParams["legend.framealpha"] = 1.0
 ###2023/05/23 追記設定
 plt.rcParams["xtick.minor.visible"] = True  #x軸補助目盛りの追加
 plt.rcParams["ytick.minor.visible"] = True  #y軸補助目盛りの追加
-plt.rcParams['xtick.top'] = True  #x軸の上部目盛り
-plt.rcParams['ytick.right'] = True  #y軸の右部目盛り
+plt.rcParams['xtick.top'] = True            #x軸の上部目盛り
+plt.rcParams['ytick.right'] = True          #y軸の右部目盛り
 #凡例設定
-plt.rcParams["legend.fancybox"] = False  # 丸角OFF
-plt.rcParams["legend.framealpha"] = 1  # 透明度の指定、0で塗りつぶしなし
-plt.rcParams["legend.edgecolor"] = 'black'  # edgeの色を変更
-plt.rcParams["legend.markerscale"] = 5 #markerサイズの倍率
+plt.rcParams["legend.fancybox"] = False
+plt.rcParams["legend.framealpha"] = 1
+plt.rcParams["legend.edgecolor"] = 'black'
+plt.rcParams["legend.markerscale"] = 5
 
 # function to change the color of one graph in continuous
 def single_line_stacks(x, y):
@@ -50,8 +48,6 @@ def single_line_stacks(x, y):
     """
     lines = []
     for coord in range(1, len(x), 2):
-        # 1つのグラフを3点に分割して
-        # その配列同士を被らせるようにstackする
         x_elems = x[coord-1:coord+2]
         y_elems = y[coord-1:coord+2]
         lines.append(np.column_stack([x_elems, y_elems]))
@@ -114,6 +110,14 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                 TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][i] - 0.02,
                 TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][i] + 0.02,
                 color = "k", lw = 0.8
+            )
+            plot_buoys(
+                ax1,
+                TIME_SHERIES_DATA['MS_NORTH_LATITUDE_DECIMAL'][i] - 0.02,
+                TIME_SHERIES_DATA['MS_NORTH_LATITUDE_DECIMAL'][i] + 0.02,
+                TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][i] - 0.02,
+                TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][i] + 0.02,
+                s = 12, zorder = 3
             )
 
             ### plot traj
@@ -241,7 +245,7 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                 'SPD(GPS, knot)  = ' + str(TIME_SHERIES_DATA['SHIP_SPEED_GPS'][i]) + ' \n' + 
                 'SPD(LOG, knot)  = ' + str(TIME_SHERIES_DATA['SHIP_SPEED_LOG'][i]) + ' \n' +
                 'wind direction(deg)   = ' + str(TIME_SHERIES_DATA['WIND_DIRECTION_DEG'][i]) + ' \n' + 
-                'wind velocity(mps)    = ' + str(TIME_SHERIES_DATA['WIND_VELOCITY_MPS'][i]) + ' \n' +  # 修正: 元は GPS船速 を表示していた
+                'wind velocity(mps)    = ' + str(TIME_SHERIES_DATA['WIND_VELOCITY_MPS'][i]) + ' \n' +
                 'grid spacing     = ' + '0.002' + "° ",
                 ha = 'right',
                 va = 'top'
@@ -267,24 +271,11 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                     )
                     break
 
-            # ax1.annotate(
-            #     '', 
-            #     xy=[TIME_SHERIES_DATA['EAST_LONGITUDE_DECIMAL'][i] + 0.004, TIME_SHERIES_DATA['NORTH_LATITUDE_DECIMAL'][i] - 0.002],
-            #     xytext=[TIME_SHERIES_DATA['EAST_LONGITUDE_DECIMAL'][i] + 0.002, TIME_SHERIES_DATA['NORTH_LATITUDE_DECIMAL'][i] - 0.002],
-            #     arrowprops=dict(arrowstyle= "|-|")
-            # )
-
             plt.tight_layout()
 
 
             ### lat-long plot
             ## lat
-            # ax2.plot(
-            #     TIME_SHERIES_DATA['TIME'][:],
-            #     TIME_SHERIES_DATA['NORTH_LATITUDE_DECIMAL'][:],
-            #     color = "r",
-            #     lw = 0.8
-            # )
             ax2.plot(
                 TIME_SHERIES_DATA['TIME'][t_start:t_end],
                 TIME_SHERIES_DATA['MS_NORTH_LATITUDE_DECIMAL'][t_start:t_end],
@@ -300,20 +291,6 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                 np.amin(TIME_SHERIES_DATA['MS_NORTH_LATITUDE_DECIMAL'][t_start:t_end]) - dist * 0.1,
                 np.amax(TIME_SHERIES_DATA['MS_NORTH_LATITUDE_DECIMAL'][t_start:t_end]) + dist * 0.1
                 )
-            # ax2.set_xticks(np.arange(TIME_SHERIES_DATA['TIME'][t_start], TIME_SHERIES_DATA['TIME'][t_end]
-            # , datetime.timedelta(hours = 2)
-            # ))
-            # ax2.set_xticklabels(['00', '02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22']) # going to format
-
-            # ax2.text(
-            #     minX_time,
-            #     minY_lat,
-            #     ' ' + str(np.round(TIME_SHERIES_DATA['NORTH_LATITUDE_DECIMAL'][i],5)),
-            #     ha = 'left',
-            #     va = 'bottom',
-            #     size = 30,
-            #     alpha = 0.2
-            # )
             ax2.vlines(
                 TIME_SHERIES_DATA['TIME'][i],
                 minY_lat,
@@ -336,12 +313,6 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
             plt.tight_layout()
 
             ## long
-            # ax3.plot(
-            #     TIME_SHERIES_DATA['TIME'][:],
-            #     TIME_SHERIES_DATA['EAST_LONGITUDE_DECIMAL'][:],
-            #     color = "r",
-            #     lw = 0.8
-            # )
             ax3.plot(
                 TIME_SHERIES_DATA['TIME'][t_start:t_end],
                 TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][t_start:t_end],
@@ -355,8 +326,6 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                 np.amin(TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][t_start:t_end]) - dist * 0.1,
                 np.amax(TIME_SHERIES_DATA['MS_EAST_LONGITUDE_DECIMAL'][t_start:t_end]) + dist * 0.1
                 )
-            # ax3.set_xticks(np.arange(TIME_SHERIES_DATA['TIME'][0], TIME_SHERIES_DATA['TIME'][-1], datetime.timedelta(hours = 2)))
-            # ax3.set_xticklabels(['00', '02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22']) # going to format
             ax3.vlines(
                 TIME_SHERIES_DATA['TIME'][i],
                 minY_long,
@@ -382,13 +351,6 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
 
 
             ### head angle plot
-            # ax4.plot(
-            #     TIME_SHERIES_DATA['TIME'][t_start:t_end],
-            #     TIME_SHERIES_DATA['HEAD_ANGLE_GPS'][t_start:t_end],
-            #     color = "r",
-            #     lw = 0.8,
-            #     label = 'GPS'
-            # )
             ax4.plot(
                 TIME_SHERIES_DATA['TIME'][t_start:t_end],
                 TIME_SHERIES_DATA['HEAD_ANGLE_GYRO'][t_start:t_end],
@@ -401,18 +363,8 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
 
             ax4.set_xlim(TIME_SHERIES_DATA['TIME'][t_start], TIME_SHERIES_DATA['TIME'][t_end-1])
 
-            # dist = max(
-            #     abs(np.amax(TIME_SHERIES_DATA['HEAD_ANGLE_GPS'][t_start:t_end]) - np.amin(TIME_SHERIES_DATA['HEAD_ANGLE_GPS'][t_start:t_end])),
-            #     abs(np.amax(TIME_SHERIES_DATA['HEAD_ANGLE_GYRO'][t_start:t_end]) - np.amin(TIME_SHERIES_DATA['HEAD_ANGLE_GYRO'][t_start:t_end]))
-            # )
-            # ax4.set_ylim(
-            #     min(np.amin(TIME_SHERIES_DATA['HEAD_ANGLE_GPS'][t_start:t_end]), np.amin(TIME_SHERIES_DATA['HEAD_ANGLE_GYRO'][t_start:t_end])) - dist * 0.1,
-            #     max(np.amax(TIME_SHERIES_DATA['HEAD_ANGLE_GPS'][t_start:t_end]), np.amax(TIME_SHERIES_DATA['HEAD_ANGLE_GYRO'][t_start:t_end])) + dist * 0.1
-            #     )
-            # ax4.set_xticks(np.arange(TIME_SHERIES_DATA['TIME'][0], TIME_SHERIES_DATA['TIME'][-1], datetime.timedelta(hours = 2)))
             ax4.set_ylim(0, 360)
             ax4.set_yticks([0,180, 360])
-            # ax4.set_xticklabels(['00', '02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22']) # going to format
             ax4.vlines(
                 TIME_SHERIES_DATA['TIME'][i],
                 minY_psi,
@@ -428,13 +380,6 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                 markersize = 10.0,
                 marker = '.'
             )
-            # ax4.plot(
-            #     TIME_SHERIES_DATA['TIME'][i],
-            #     TIME_SHERIES_DATA['HEAD_ANGLE_GPS'][i],
-            #     color = 'y',
-            #     markersize = 10.0,
-            #     marker = '.'
-            # )
             ax4.set_ylabel('HDG[deg]')
             ax4.set_axisbelow(True)
             ax4.grid(which='major',color='k',linestyle='--',linewidth = 0.4,alpha = 0.5)
@@ -469,8 +414,6 @@ def OUTPUT_MOVIE(TIME_SHERIES_DATA, ship_shape, img_outdir, print_interval, prin
                 min(np.amin(TIME_SHERIES_DATA['SHIP_SPEED_GPS'][t_start:t_end]), np.amin(TIME_SHERIES_DATA['SHIP_SPEED_LOG'][t_start:t_end])) - dist * 0.1,
                 max(np.amax(TIME_SHERIES_DATA['SHIP_SPEED_GPS'][t_start:t_end]), np.amax(TIME_SHERIES_DATA['SHIP_SPEED_LOG'][t_start:t_end])) + dist * 0.1
                 )
-            # ax5.set_xticks(np.arange(TIME_SHERIES_DATA['TIME'][0], TIME_SHERIES_DATA['TIME'][-1], datetime.timedelta(hours = 2)))
-            # ax5.set_xticklabels(['00', '02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22']) # going to format
             ax5.vlines(
                 TIME_SHERIES_DATA['TIME'][i],
                 minY_U,
@@ -793,6 +736,8 @@ def OUTPUT_OVERVIEW(port, ship_status, df_rest_all, upper_limit, cms, max_speed,
 
     # plot surroundings（海岸線）: 表示範囲が決まってから描く
     plot_terrain(ax1, minY_lat, maxY_lat, minY_long, maxY_long, color = "k", lw = 0.5, zorder = 0)
+    # ブイ（航跡より上・停泊点より下）
+    plot_buoys(ax1, minY_lat, maxY_lat, minY_long, maxY_long, s = 1.5, zorder = 1.5)
 
     ## plot rest point
     # cut the upper limit（修正: 元は df_rest_all 自体を書き換えていたため、コピーに対して処理）

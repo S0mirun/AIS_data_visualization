@@ -15,7 +15,8 @@ PROJECT_DIR = os.path.dirname(BASE_DIR)                     # .../AIS_data_visua
 RAW_DIR     = os.path.join(PROJECT_DIR, "raw_datas")
 CAPTAIN_DIR = os.path.join(RAW_DIR, "captain")              # AISデータ
 TERRAIN_DIR = os.path.join(RAW_DIR, "terrain")              # 地図データ（描画・手動海岸線 manual/・キャッシュは terrain/plot_terrain.py で完結）
-LEGACY_DIR  = os.path.join(PROJECT_DIR, "Program")          # 旧プログラム（後処理用の補助入力ファイルのみ参照）
+BUOY_DIR    = os.path.join(RAW_DIR, "buoy")                 # ブイ・灯標の位置と色（S-57 COLOUR）
+LEGACY_DIR  =os.path.join(PROJECT_DIR, "Program")          # 旧プログラム（後処理用の補助入力ファイルのみ参照）
 
 ship_status = get_ship_status(SHIP_NAME)
 DATA_DIR    = os.path.join(CAPTAIN_DIR, ship_status.data_dir)
