@@ -1,5 +1,3 @@
-### 港・湾の範囲（緯度経度の矩形）の定義
-
 class overall:
     gridspace = 0
     minY_lat = 20.2
@@ -313,9 +311,9 @@ class Sakaide_bay:
 class Uno_bay:
     gridspace = 2
     minY_lat  = 34.45
-    maxY_lat  = 34.60
+    maxY_lat  = 34.65
     minY_long = 133.85
-    maxY_long = 134.05
+    maxY_long = 134.10
     name = 'Uno'
     type = 'bay'
     class port1:
@@ -334,19 +332,55 @@ class Hachinohe_bay:
     minY_lat  = 40.45
     maxY_lat  = 40.70
     minY_long = 141.40
-    maxY_long = 141.60
+    maxY_long = 141.70
     name = 'Hachinohe'
     type = 'bay'
     class port1:
         gridspace = 2
+        minY_lat  = 40.53
+        maxY_lat  = 40.56
+        minY_long = 141.50
+        maxY_long = 141.53
+        name = 'Hachinohe_port1'
+        showname = 'port1'
+        type = 'port'
+    class port1ABC:
+        gridspace = 3
         minY_lat  = 40.531698256042
         maxY_lat  = 40.54051165021113
         minY_long = 141.51416035834274
         maxY_long = 141.52786014813185
-        name = 'Hachinohe_port1'
-        showname = 'port1'
+        name = 'Hachinohe_port1ABC'
+        showname = 'port1ABC'
         type = 'port'
-    port_list = []
+    class port1A:
+        gridspace = 4
+        minY_lat  = 40.5354
+        maxY_lat  = 40.5358
+        minY_long = 141.5195
+        maxY_long = 141.5199
+        name = 'Hachinohe_port1A'
+        showname = 'port1A'
+        type = 'port'
+    class port1B:
+        gridspace = 4
+        minY_lat  = 40.5345
+        maxY_lat  = 40.5349
+        minY_long = 141.5207
+        maxY_long = 141.5211
+        name = 'Hachinohe_port1B'
+        showname = 'port1B'
+        type = 'port'
+    class port1C:
+        gridspace = 4
+        minY_lat  = 40.5335
+        maxY_lat  = 40.5339
+        minY_long = 141.5218
+        maxY_long = 141.5222
+        name = 'Hachinohe_port1C'
+        showname = 'port1C'
+        type = 'port'
+    port_list = [port1, port1A, port1B, port1C]
 
 class Onahama_bay:
     gridspace = 1
@@ -406,14 +440,23 @@ class Hakodate_bay:
     type = 'bay'
     class port1:
         gridspace = 2
-        minY_lat  = 41.780199
-        maxY_lat  = 41.840199
-        minY_long = 140.674094
-        maxY_long = 140.734094
+        minY_lat  = 41.780
+        maxY_lat  = 41.815
+        minY_long = 140.675
+        maxY_long = 140.710
         name = 'Hakodate_port1'
         showname = 'port1'
         type = 'port'
-    port_list = [port1]
+    class port1AB:
+        gridspace = 3
+        minY_lat  = 41.800
+        maxY_lat  = 41.815
+        minY_long = 140.690
+        maxY_long = 140.705
+        name = 'Hakodate_port1AB'
+        showname = 'port1AB'
+        type = 'port'
+    port_list = [port1, port1AB]
 
 class Kansai_bay:
     gridspace = 2
@@ -509,14 +552,23 @@ class Aomori_bay:
     type = 'bay'
     class port1:
         gridspace = 2
+        minY_lat  = 40.80
+        maxY_lat  = 40.85
+        minY_long = 140.70
+        maxY_long = 140.75
+        name = 'Aomori_port1'
+        showname = 'port1'
+        type = 'port'
+    class port1A:
+        gridspace = 3
         minY_lat  = 40.82930356945765
         maxY_lat  = 40.84186570469273
         minY_long = 140.72374118824524
         maxY_long = 140.7467540098557
-        name = 'Aomori_port1'
-        showname = 'port1'
+        name = 'Aomori_port1A'
+        showname = 'port1A'
         type = 'port'
-    port_list = []
+    port_list = [port1, port1A]
 
 class Choshi_bay:
     gridspace = 1
@@ -548,14 +600,23 @@ class Kanazawa_bay:
     type = 'bay'
     class port1:
         gridspace = 2
+        minY_lat  = 36.60
+        maxY_lat  = 36.64
+        minY_long = 136.59
+        maxY_long = 136.62
+        name = 'Kanazawa_port1'
+        showname = 'port1'
+        type = 'port'
+    class port1A:
+        gridspace = 2
         minY_lat  = 36.612254382881886
         maxY_lat  = 36.62295900258185
         minY_long = 136.6035433697668
         maxY_long = 136.61650598059282
-        name = 'Kanazawa_port1'
-        showname = 'port1'
+        name = 'Kanazawa_port1A'
+        showname = 'port1A'
         type = 'port'
-    port_list = []
+    port_list = [port1, port1A]
 
 class Akita_bay:
     gridspace = 1
@@ -567,12 +628,21 @@ class Akita_bay:
     type = 'bay'
     class port1:
         gridspace = 2
-        minY_lat  = 39.73635180090076
-        maxY_lat  = 39.747754627582744
-        minY_long = 140.06065470445475
-        maxY_long = 140.0735829544477
+        minY_lat  = 39.7
+        maxY_lat  = 39.8
+        minY_long = 140.00
+        maxY_long = 140.10
         name = 'Akita_port1'
         showname = 'port1'
+        type = 'port'
+    class port1A:
+        gridspace = 3
+        minY_lat  = 39.7385
+        maxY_lat  = 39.7395
+        minY_long = 140.0675
+        maxY_long = 140.0685
+        name = 'Akita_port1A'
+        showname = 'port1A'
         type = 'port'
     port_list = [port1]
 

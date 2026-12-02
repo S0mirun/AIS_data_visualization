@@ -1,10 +1,3 @@
-# data extraction from the trajectory for berthing, unberthing, etc
-# 元: Program/DXT.py をデータ切り取り部分のみに整理したもの
-#   対象船舶   : config.py の SHIP_NAME（諸元は ships.py）
-#   入力       : raw_datas/captain/<船のフォルダ>/**/*.csv（日ごと, shift-JIS, ファイル名に YYYYmmdd を含む）
-#   地図       : raw_datas/terrain（国土数値情報 C23 海岸線をポリゴン化した陸地データ, terrain.py で描画）
-#   出力       : DXT_custom と同じ階層の output/<船名>/{cache, csv, traj, movie, overview}
-# 実行: conda activate mypython2 && python DXT.py
 import os
 import shutil
 import datetime
@@ -32,11 +25,11 @@ from output import OUTPUT_MOVIE, OUTPUT_CSV, OUTPUT_TRAJ, OUTPUT_OVERVIEW
 from ports import *
 
 ### switch the output mode
-ALL_FILE_READ = 1 # read initial csv to get the target files 0:ON, 1:OFF（OFF時は output/<船名>/cache から読込）
-MOVIE_SW      = 0 # show movies of each day's selected OS    0:ON, 1:OFF
+ALL_FILE_READ = 0 # read initial csv to get the target files 0:ON, 1:OFF（OFF時は output/<船名>/cache から読込）
+MOVIE_SW      = 1 # show movies of each day's selected OS    0:ON, 1:OFF
 CSV_SW        = 1 # show csv files of each day's selected OS 0:ON, 1:OFF
 TRAJ_SW       = 1 # plot trajectories of each day            0:ON, 1:OFF
-OVERVIEW_SW   = 1 # plot all days' trajectory in a figure    0:ON, 1:OFF
+OVERVIEW_SW   = 0 # plot all days' trajectory in a figure    0:ON, 1:OFF
 
 CHECK_CONTINUITY = True # True: 日付が連続していないcsv同士は連結しない
 
@@ -196,7 +189,6 @@ def info(TSD):
 
 
 def is_continuous(i_from, i_to):
-    ## files[i_from] と files[i_to] の日付が、index の差どおり連続しているか
     if not CHECK_CONTINUITY:
         return True
     return (file_dates[i_to] - file_dates[i_from]).days == (i_to - i_from)
@@ -207,7 +199,7 @@ cache_files = os.path.join(CACHE_DIR, 'files.pickle')
 
 ### main loop: get rest points of all days
 if ALL_FILE_READ == 0:
-    rest_list = []  # 日ごとの停泊点（最後にまとめて concat）
+    rest_list = []
     for i in tqdm.tqdm(range(len(files))):
         ## input the day's data from csv
         TIME_SHERIES_DATA_REAL = load_day(files[i])
@@ -231,7 +223,6 @@ if ALL_FILE_READ == 0:
         if len(TIME_SHERIES_DATA_REAL['df_rest']) > 0:
             rest_list.append(TIME_SHERIES_DATA_REAL['df_rest'])
 
-    # 修正: 空のDataFrameとの concat を避ける（pandas 2.x の FutureWarning 対策）
     df_rest_all = pd.concat(rest_list) if rest_list else pd.DataFrame(columns = columns_list)
     df_rest_all.drop_duplicates(subset = 'date', keep = 'last', inplace = True)
     df_rest_all.reset_index(drop = True, inplace = True)
