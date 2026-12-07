@@ -23,7 +23,7 @@ from sklearn.impute import SimpleImputer
 
 CONFIG = {
     # 入力CSVのディレクトリ（1航跡 = 1ファイル、サブフォルダも検索）
-    'input_dir': CSV_DIR,
+    'input_dir': str(Path(CSV_DIR) / '_all'),
     # 出力先（入力ディレクトリの外に設定）
     'output_dir': str(Path(OUT_DIR) / 'classification'),
     # 実行する手法: 'kmeans', 'hmm', 'cpd_kmeans'

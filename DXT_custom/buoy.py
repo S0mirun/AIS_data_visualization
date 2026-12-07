@@ -1,10 +1,7 @@
-import glob
-import os
-
 import numpy as np
 import pandas as pd
 
-from config import BUOY_DIR
+from config import BUOY_FILE
 
 S57_COLOUR = {
     1: 'white', 2: 'black', 3: 'red', 4: 'green', 5: 'blue', 6: 'yellow',
@@ -31,29 +28,20 @@ def _parse_colour(value):
 
 
 def load_buoys():
-    """ raw_datas/buoy/*.csv をすべて読み，[longitude, latitude, face, edge] の DataFrame を返す（キャッシュ付き） """
+    """ raw_datas/buoy_enriched.csv を読み，[longitude, latitude, face, edge] の DataFrame を返す（キャッシュ付き） """
     global _cache
     if _cache is not None:
         return _cache
-    frames = []
-    for path in sorted(glob.glob(os.path.join(BUOY_DIR, '*.csv'))):
-        df = pd.read_csv(path, encoding='utf-8-sig', dtype=str)
-        df.columns = [c.strip() for c in df.columns]
-        if 'latitude' not in df.columns or 'longitude' not in df.columns:
-            print('load_buoys: skip (no latitude/longitude column) ' + path)
-            continue
-        colour = df['COLOUR'] if 'COLOUR' in df.columns else pd.Series([None] * len(df))
-        faces, edges = zip(*[_parse_colour(v) for v in colour]) if len(df) else ((), ())
-        frames.append(pd.DataFrame({
-            'longitude': pd.to_numeric(df['longitude'], errors='coerce'),
-            'latitude':  pd.to_numeric(df['latitude'],  errors='coerce'),
-            'face': faces,
-            'edge': edges,
-        }))
-    if frames:
-        _cache = pd.concat(frames, ignore_index=True).dropna(subset=['longitude', 'latitude'])
-    else:
-        _cache = pd.DataFrame(columns=['longitude', 'latitude', 'face', 'edge'])
+    df = pd.read_csv(BUOY_FILE, encoding='utf-8-sig', dtype=str)
+    df.columns = [c.strip() for c in df.columns]
+    colour = df['COLOUR'] if 'COLOUR' in df.columns else pd.Series([None] * len(df))
+    faces, edges = zip(*[_parse_colour(v) for v in colour]) if len(df) else ((), ())
+    _cache = pd.DataFrame({
+        'longitude': pd.to_numeric(df['lon'], errors='coerce'),
+        'latitude':  pd.to_numeric(df['lat'], errors='coerce'),
+        'face': faces,
+        'edge': edges,
+    }).dropna(subset=['longitude', 'latitude'])
     return _cache
 
 

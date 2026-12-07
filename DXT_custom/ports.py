@@ -322,10 +322,19 @@ class Uno_bay:
         maxY_lat  = 34.60490862633252
         minY_long = 133.94420775312543
         maxY_long = 133.95765426183044
-        name = 'Uno_port1'
+        name = 'Okayama_port1'
         showname = 'port1'
         type = 'port'
-    port_list = [port1]
+    class port2:
+        gridspace = 2
+        minY_lat  = 34.595
+        maxY_lat  = 34.60
+        minY_long = 134.044
+        maxY_long = 135.050
+        name = 'Okayama_port2'
+        showname = 'port2'
+        type = 'port'
+    port_list = [port1, port2]
 
 class Hachinohe_bay:
     gridspace = 1
