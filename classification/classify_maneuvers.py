@@ -3,7 +3,11 @@ import argparse
 import json
 import math
 import re
+import sys
 import warnings
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'DXT_custom'))
+from config import CSV_DIR, OUT_DIR
 
 import numpy as np
 import pandas as pd
@@ -19,9 +23,9 @@ from sklearn.impute import SimpleImputer
 
 CONFIG = {
     # 入力CSVのディレクトリ（1航跡 = 1ファイル、サブフォルダも検索）
-    'input_dir': './input_csv',
+    'input_dir': CSV_DIR,
     # 出力先（入力ディレクトリの外に設定）
-    'output_dir': './maneuver_output',
+    'output_dir': str(Path(OUT_DIR) / 'classification'),
     # 実行する手法: 'kmeans', 'hmm', 'cpd_kmeans'
     'methods': ['kmeans', 'hmm', 'cpd_kmeans'],
     # CSVのヘッダ: 'auto', True（あり）, False（なし）
