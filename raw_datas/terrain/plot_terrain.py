@@ -398,7 +398,6 @@ if __name__ == '__main__':
     import matplotlib.pyplot as plt
     if '--check' in sys.argv:   # python plot_terrain.py --check : manual/*.csv の検査のみ
         sys.exit(0 if check_manual() else 1)
-    # 例: 水島。範囲は (min_lon, min_lat, max_lon, max_lat)
     bbox = (133.60, 34.45, 133.80, 34.60)
     fig, ax = plt.subplots(figsize=(9, 8))
     plot_terrain(ax, bbox[1], bbox[3], bbox[0], bbox[2])

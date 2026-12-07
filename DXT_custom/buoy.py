@@ -1,6 +1,3 @@
-### ブイ・灯標（raw_datas/buoy/*.csv）の読み込みと描画
-# CSV はファイルごとに列順・列の有無が異なるため，列名（latitude, longitude, COLOUR）で読む．
-# COLOUR は S-57 の色コード．複数色（例 "6,2"）の場合は 1 色目を塗り，2 色目を縁取りにする．
 import glob
 import os
 
@@ -9,13 +6,12 @@ import pandas as pd
 
 from config import BUOY_DIR
 
-# S-57 COLOUR コード → matplotlib の色
 S57_COLOUR = {
     1: 'white', 2: 'black', 3: 'red', 4: 'green', 5: 'blue', 6: 'yellow',
     7: 'gray', 8: 'brown', 9: 'orange', 10: 'violet', 11: 'orange',
     12: 'magenta', 13: 'pink',
 }
-DEFAULT_COLOUR = 'gray'   # COLOUR 欄が空欄・不明なもの
+DEFAULT_COLOUR = 'gray'
 
 _cache = None
 
@@ -68,7 +64,6 @@ def plot_buoys(ax, minlat, maxlat, minlong, maxlong, s=4, zorder=3):
             (df['longitude'] >= minlong) & (df['longitude'] <= maxlong)]
     if len(df) == 0:
         return
-    # 単色は細い黒縁（白・黄でも見えるように），複数色は 2 色目で縁取り
     edges = [e if e is not None else 'black' for e in df['edge']]
     lw = [0.6 if e is not None else 0.2 for e in df['edge']]
     ax.scatter(df['longitude'], df['latitude'], s=s, c=list(df['face']),

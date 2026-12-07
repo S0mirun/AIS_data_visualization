@@ -172,7 +172,7 @@ print_FPS      = 10 / print_interval
 upper_limit    = 120    # [min]
 margin         = 20     # [min]
 
-cm = plt.get_cmap('Reds')  # 修正: plt.cm.get_cmap は matplotlib 3.9 で削除済み
+cm = plt.get_cmap('Reds')
 
 ### target files
 files, date_to_index = list_data_files(DATA_DIR)

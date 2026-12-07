@@ -1,0 +1,7 @@
+numpy
+pandas
+matplotlib
+pyproj
+scikit-learn
+hmmlearn
+ruptures

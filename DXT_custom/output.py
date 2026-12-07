@@ -642,13 +642,6 @@ def OUTPUT_TRAJ(TIME_SHERIES_DATA, df_rest, filename):
         label = 'log',
         linestyle='--'
     )
-    # ax2.plot(
-    #     TIME_SHERIES_DATA['TIME'][:],
-    #    TIME_SHERIES_DATA['SHIP_SPEED_AVERAGE'][:],
-    #     color = "k",
-    #     lw = 2,
-    #     label = 'ave.'
-    # )
     # 操船状況の判定に使った速度（speed_source が GPS 以外のときに確認用として表示）
     spd_list = [TIME_SHERIES_DATA['SHIP_SPEED_GPS'], TIME_SHERIES_DATA['SHIP_SPEED_LOG']]
     if 'SHIP_SPEED_JUDGE' in TIME_SHERIES_DATA and not np.array_equal(TIME_SHERIES_DATA['SHIP_SPEED_JUDGE'], TIME_SHERIES_DATA['SHIP_SPEED_GPS']):
@@ -734,29 +727,22 @@ def OUTPUT_OVERVIEW(port, ship_status, df_rest_all, upper_limit, cms, max_speed,
         minY_long = port.minY_long
         maxY_long = port.maxY_long
 
-    # plot surroundings（海岸線）: 表示範囲が決まってから描く
+    # plot surroundings
     plot_terrain(ax1, minY_lat, maxY_lat, minY_long, maxY_long, color = "k", lw = 0.5, zorder = 0)
-    # ブイ（航跡より上・停泊点より下）
-    plot_buoys(ax1, minY_lat, maxY_lat, minY_long, maxY_long, s = 1.5, zorder = 1.5)
+    # buoy
+    plot_buoys(ax1, minY_lat, maxY_lat, minY_long, maxY_long, s = 5, zorder = 1.5)
 
     ## plot rest point
-    # cut the upper limit（修正: 元は df_rest_all 自体を書き換えていたため、コピーに対して処理）
+    # cut the upper limit
     resttime = np.minimum(df_rest_all['time[min]'].to_numpy(dtype=float), upper_limit)
 
     mappable = ax1.scatter(df_rest_all['Longitude'][:], df_rest_all['Latitude'][:], c = resttime, cmap = cms, s = 400,alpha = 0.5, marker = '+', zorder = 2)
-    # cbar = fig.colorbar(mappable, ax=ax1, ticks = [10, 60, 120])
-
-    # cbar.ax.set_ylim(10,120)  
-    # cbar.ax.set_yticklabels(['10', '60', '≥120'])  # vertically oriented colorbar
 
     ax1.axis('scaled')
 
     ## show grid
     lat_range  = np.arange(math.floor(minY_lat  * 10 ** port.gridspace)/(10 ** port.gridspace), math.ceil(maxY_lat  * 10 ** port.gridspace) / (10 ** port.gridspace), float(1.0 * 10 ** (-port.gridspace)))
     long_range = np.arange(math.floor(minY_long * 10 ** port.gridspace)/(10 ** port.gridspace), math.ceil(maxY_long * 10 ** port.gridspace) / (10 ** port.gridspace), float(1.0 * 10 ** (-port.gridspace)))
-    # for j in range(len(long_range)):
-    #     for k in range(len(lat_range)):
-    #         ax1.plot(long_range[j],lat_range[k],marker = "+", markersize = 5, color = 'b', alpha = 0.3, zorder = 3)
     ax1.set_xticks(long_range)
     ax1.set_yticks(lat_range)
 

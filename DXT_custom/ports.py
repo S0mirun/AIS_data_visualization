@@ -679,7 +679,7 @@ class Kamaishi_bay:
         minY_lat  = 39.23
         maxY_lat  = 39.28
         minY_long = 141.88
-        maxY_long = 142.94
+        maxY_long = 141.94
         name = 'Kamaishi_port1'
         showname = 'port1'
         type = 'port'
