@@ -7,7 +7,7 @@ import sys
 import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'DXT_custom'))
-from config import CSV_DIR, OUT_DIR
+from config import CSV_DIR, OUT_DIR, ship_status
 
 import numpy as np
 import pandas as pd
@@ -24,6 +24,7 @@ from sklearn.impute import SimpleImputer
 CONFIG = {
     # 入力CSVのディレクトリ（1航跡 = 1ファイル、サブフォルダも検索）
     'input_dir': str(Path(CSV_DIR) / '_all'),
+    'input_pattern': '*_beathing.csv',
     # 出力先（入力ディレクトリの外に設定）
     'output_dir': str(Path(OUT_DIR) / 'classification'),
     # 実行する手法: 'kmeans', 'hmm', 'cpd_kmeans'
@@ -51,8 +52,8 @@ CONFIG = {
     'segment_features': ['mean_speed_kt', 'speed_change_kt', 'abs_heading_change_deg',
                          'mean_abs_rot_deg_min', 'duration_s'],
     # 各手法のクラスタ数・HMM状態数（独立に変更可能）
-    'n_clusters_kmeans': 5,
-    'n_states_hmm': 5,
+    'n_clusters_kmeans': 8,
+    'n_states_hmm': 8,
     'n_clusters_cpd': 5,
     'seed': 42,
     'kmeans_n_init': 20,
@@ -63,12 +64,12 @@ CONFIG = {
     'hmm_tol': 1e-3,
     # PELTによる変化点検出の設定（penaltyが大きいほど分割が少ない）
     'cpd_model': 'rbf',
-    'cpd_penalty': 5.0,
+    'cpd_penalty': 1.0,
     'cpd_min_size': 3,
     'cpd_jump': 1,
     # 船型描画の寸法 [m]。GPS位置は船体中心と仮定
-    'ship_length_m': 100.0,
-    'ship_beam_m': 15.0,
+    'ship_length_m': ship_status.Lpp,
+    'ship_beam_m': ship_status.B,
     # 重ね書きの基準: 'heading'（初期船首方位）または 'cog'（初期進行方位）
     'align_by': 'heading',
     # Trueなら左回頭区間を左右反転して右回頭に統一（既定では実形状を保持）
@@ -82,7 +83,7 @@ CONFIG = {
     'ship_alpha': 0.08,
     'track_alpha': 0.18,
     # クラス間で同じ表示範囲にするか
-    'shared_overlay_limits': True,
+    'shared_overlay_limits': False,
     # 航跡全体の色分け図を各CSVについて保存するか
     'save_route_plots': True,
     # 各クラスの代表・平均軌跡を保存するか（平均は相対時間で補間）
@@ -542,9 +543,9 @@ def execute(cfg):
         raise FileNotFoundError(source)
     if out == source or source in out.parents:
         raise ValueError('Set output_dir outside input_dir')
-    paths = sorted(p for p in source.rglob('*') if p.is_file() and p.suffix.lower()=='.csv')
+    paths = sorted(p for p in source.rglob(cfg['input_pattern']) if p.is_file())
     if not paths:
-        raise ValueError(f'No CSV files in {source}')
+        raise ValueError(f'No CSV files matching {cfg["input_pattern"]} in {source}')
     if cfg['ship_stride'] < 1 or cfg['mean_samples'] < 2 or cfg['cpd_min_size'] < 2:
         raise ValueError('Invalid configuration: ship_stride, mean_samples or cpd_min_size')
     if cfg['align_by'] not in ('heading','cog'):
@@ -579,7 +580,8 @@ def execute(cfg):
     lengths = [len(g) for _,g in runs(points)]
     for method in cfg['methods']:
         print(f'Running {method} ...')
-        dest = out/method
+        n = {'kmeans': cfg['n_clusters_kmeans'], 'hmm': cfg['n_states_hmm'], 'cpd_kmeans': cfg['n_clusters_cpd']}[method]
+        dest = out/f'{method}_{n}'
         dest.mkdir(exist_ok=True)
         if method=='kmeans':
             labels,model = fit_kmeans(z,cfg['n_clusters_kmeans'],cfg)
