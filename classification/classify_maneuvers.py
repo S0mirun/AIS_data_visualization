@@ -1,5 +1,6 @@
 from pathlib import Path
 import argparse
+import itertools
 import json
 import math
 import re
@@ -46,7 +47,8 @@ CONFIG = {
     'min_cog_speed_kt': 0.5,
     'min_cog_distance_m': 5.0,
     # 点単位の分類およびCPDに使用する特徴量
-    # 追加候補: 'abs_beta_deg', 'abs_curvature_1_m', 'abs_rot_accel_deg_min2'
+    # 候補: 'speed_kt', 'accel_kt_min', 'abs_rot_deg_min', 
+    #       'abs_beta_deg', 'abs_curvature_1_m', 'abs_rot_accel_deg_min2'
     'point_features': ['speed_kt', 'accel_kt_min', 'abs_rot_deg_min'],
     # CPDで抽出した区間を分類する特徴量
     'segment_features': ['mean_speed_kt', 'speed_change_kt', 'abs_heading_change_deg',
@@ -89,6 +91,13 @@ CONFIG = {
     # 各クラスの代表・平均軌跡を保存するか（平均は相対時間で補間）
     'save_representatives': True,
     'mean_samples': 101,
+    'berth_speed_kt': 0.5,
+    'berth_heading_column': 'ジャイロ方位',
+    'ellipse_n_std': 2.0,
+    'dist_show_points': True,
+    'dist_point_alpha': 0.15,
+    'dist_turn_column': 'total_abs_heading_change_deg',
+    'dist_radius_column': 'median_radius_m',
     'dpi': 180,
 }
 
@@ -182,6 +191,26 @@ def derivative(v, t):
     return np.gradient(v, t)
 
 
+def berth_frame(df, cfg):
+    slow = df['speed_kt'].to_numpy() < cfg['berth_speed_kt']
+    fast = np.flatnonzero(~slow)
+    n_tail = max(len(df) - (fast[-1] + 1 if len(fast) else 0), 1)
+    tail = df.iloc[len(df) - n_tail:]
+    bx, by = tail['x_m'].mean(), tail['y_m'].mean()
+    col = cfg['berth_heading_column']
+    hb = numeric(tail[col]) if col and col in tail else pd.Series(dtype=float)
+    hb = hb.where(hb.between(0, 360, inclusive='left')).dropna()
+    if hb.empty:
+        hb = tail['heading_deg']
+    r = np.deg2rad(hb.to_numpy(dtype=float))
+    psi = float(np.rad2deg(np.arctan2(np.sin(r).mean(), np.cos(r).mean())) % 360)
+    th = np.deg2rad(psi)
+    dx, dy = df['x_m'] - bx, df['y_m'] - by
+    info = {'berth_lat': tail['lat'].mean(), 'berth_lon': tail['lon'].mean(),
+            'berth_heading_deg': psi, 'berth_tail_points': n_tail}
+    return dx*np.cos(th) - dy*np.sin(th), dx*np.sin(th) + dy*np.cos(th), info
+
+
 def preprocess(path, route_id, cfg):
     df = read_csv(path, cfg)
     df['timestamp'] = pd.to_datetime(df['日付'].str.strip() + ' ' + df['時刻'].str.strip(),
@@ -206,6 +235,7 @@ def preprocess(path, route_id, cfg):
     local_crs = CRS.from_proj4(f'+proj=aeqd +lat_0={lat0} +lon_0={lon0} +datum=WGS84 +units=m +no_defs')
     transformer = Transformer.from_crs('EPSG:4326', local_crs, always_xy=True)
     df['x_m'], df['y_m'] = transformer.transform(df['lon'].to_numpy(), df['lat'].to_numpy())
+    df['x_berth_m'], df['y_berth_m'], berth = berth_frame(df, cfg)
     df['route_id'] = route_id
     df['point_index'] = np.arange(len(df))
     for _, g in df.groupby('run_id', sort=False):
@@ -240,7 +270,7 @@ def preprocess(path, route_id, cfg):
         for name, v in values.items():
             df.loc[ix, name] = v
     return df, {'route_id': route_id, 'source_file': str(path), 'raw_rows': n_raw,
-                'valid_rows': len(df), 'excluded_rows': n_raw-len(df), 'runs': df['run_id'].nunique()}
+                'valid_rows': len(df), 'excluded_rows': n_raw-len(df), 'runs': df['run_id'].nunique(), **berth}
 
 
 def fit_scale(frame, columns):
@@ -397,19 +427,102 @@ def save_fig(fig, path, cfg):
 def save_route_plots(points, out, cfg):
     folder = out / 'routes'
     folder.mkdir(exist_ok=True)
+    feats = cfg['point_features']
     for route_id, g in points.groupby('route_id', sort=False):
-        fig, ax = plt.subplots(figsize=(8, 8), layout='constrained')
+        g = g.reset_index(drop=True)
+        fig = plt.figure(figsize=(17, 8), layout='constrained')
+        gs = fig.add_gridspec(len(feats), 2, width_ratios=[1, 1.15])
+        ax = fig.add_subplot(gs[:, 0])
         for _, run in g.groupby('run_id', sort=False):
-            ax.plot(run['x_m'], run['y_m'], color='0.7', lw=.8, zorder=1)
+            ax.plot(run['x_berth_m'], run['y_berth_m'], color='0.7', lw=.8, zorder=1)
         for cl, group in g.groupby('class_id'):
-            ax.scatter(group['x_m'], group['y_m'], s=12, color=class_color(cl), label=f'Class {cl}', zorder=2)
+            ax.scatter(group['x_berth_m'], group['y_berth_m'], s=12, color=class_color(cl), label=f'Class {cl}', zorder=2)
         for _, seg in g.groupby('segment_id', sort=False):
-            ax.plot(seg['x_m'], seg['y_m'], color=class_color(seg['class_id'].iloc[0]), lw=1.3)
-        ax.scatter(g['x_m'].iloc[0], g['y_m'].iloc[0], marker='o', facecolors='none', edgecolors='black', s=70, label='Start')
-        ax.scatter(g['x_m'].iloc[-1], g['y_m'].iloc[-1], marker='x', color='black', s=50, label='End')
+            ax.plot(seg['x_berth_m'], seg['y_berth_m'], color=class_color(seg['class_id'].iloc[0]), lw=1.3)
+        ax.add_collection(PolyCollection(hull_vertices(np.zeros((1, 2)), np.array([np.pi/2]), cfg),
+                                         facecolors='none', edgecolors='black', linewidths=1, zorder=3))
+        ax.scatter(g['x_berth_m'].iloc[0], g['y_berth_m'].iloc[0], marker='o', facecolors='none', edgecolors='black', s=70, label='Start')
+        ax.scatter(0, 0, marker='x', color='black', s=50, label='Berth', zorder=4)
+        ax.autoscale_view()
         style_axes(ax, route_id)
+        ax.set(xlabel='x (berth frame) [m]', ylabel='y (berth frame) [m]')
         ax.legend(loc='best', fontsize=8)
+        t = (g['timestamp'] - g['timestamp'].iloc[0]).dt.total_seconds().to_numpy() / 60
+        t_next = np.r_[t[1:], t[-1]]
+        seg_ids, cls = g['segment_id'].to_numpy(), g['class_id'].to_numpy()
+        starts = np.r_[0, np.flatnonzero(np.diff(seg_ids) != 0) + 1]
+        ends = np.r_[starts[1:] - 1, len(g) - 1]
+        first = None
+        for k, f in enumerate(feats):
+            tax = fig.add_subplot(gs[k, 1], sharex=first)
+            first = first or tax
+            for a, b in zip(starts, ends):
+                tax.axvspan(t[a], t_next[b], color=class_color(cls[a]), alpha=.3, lw=0)
+                tax.axvline(t[a], color='0.3', lw=.4, alpha=.6)
+            for _, run in g.groupby('run_id', sort=False):
+                tax.plot(t[run.index], run[f], color='black', lw=.8, marker='.', ms=2.5)
+            tax.set_ylabel(f)
+            tax.grid(alpha=.2)
+            if k < len(feats) - 1:
+                tax.tick_params(labelbottom=False)
+            else:
+                tax.set_xlabel('Time [min]')
         save_fig(fig, folder / f'{route_id}.png', cfg)
+
+
+def draw_class_distribution(ax, data, xcol, ycol, cfg, logx=False, logy=False):
+    t = np.linspace(0, 2*np.pi, 200)
+    back = lambda v: np.column_stack([10**v[:, 0] if logx else v[:, 0], 10**v[:, 1] if logy else v[:, 1]])
+    for cl, g in data.groupby('class_id'):
+        v = g[[xcol, ycol]].astype(float).replace([np.inf, -np.inf], np.nan).dropna().to_numpy()
+        if logx:
+            v = v[v[:, 0] > 0]; v[:, 0] = np.log10(v[:, 0])
+        if logy:
+            v = v[v[:, 1] > 0]; v[:, 1] = np.log10(v[:, 1])
+        if len(v) == 0:
+            continue
+        color = class_color(cl)
+        if cfg['dist_show_points']:
+            pv = back(v)
+            ax.scatter(pv[:, 0], pv[:, 1], s=4, color=color, alpha=cfg['dist_point_alpha'], lw=0, rasterized=True)
+        m = v.mean(axis=0)
+        if len(v) >= 3:
+            w, U = np.linalg.eigh(np.cov(v.T))
+            e = m + (U @ (cfg['ellipse_n_std'] * np.sqrt(np.clip(w, 0, None))[:, None] * np.vstack((np.cos(t), np.sin(t))))).T
+            pe = back(e)
+            ax.plot(pe[:, 0], pe[:, 1], color=color, lw=1.6)
+        pm = back(m[None, :])
+        ax.scatter(pm[:, 0], pm[:, 1], marker='X', s=90, color=color, edgecolors='black', lw=.8, zorder=5,
+                   label=f'Class {cl} (n={len(v)})')
+    if logx:
+        ax.set_xscale('log')
+    if logy:
+        ax.set_yscale('log')
+    ax.set(xlabel=xcol, ylabel=ycol)
+    ax.grid(alpha=.2, which='both')
+
+
+def plot_distributions(p, s, out, cfg, segment_level):
+    folder = out / 'distribution'
+    folder.mkdir(exist_ok=True)
+    data, feats = (s, cfg['segment_features']) if segment_level else (p, cfg['point_features'])
+    pairs = list(itertools.combinations(feats, 2))
+    if pairs:
+        nc = min(3, len(pairs)); nr = math.ceil(len(pairs)/nc)
+        fig, axes = plt.subplots(nr, nc, figsize=(5*nc, 4.5*nr), squeeze=False, layout='constrained')
+        for ax, (a, b) in zip(axes.flat, pairs):
+            draw_class_distribution(ax, data, a, b, cfg)
+        for ax in list(axes.flat)[len(pairs):]:
+            ax.set_visible(False)
+        axes.flat[0].legend(fontsize=7)
+        fig.suptitle(f"{'Segment' if segment_level else 'Point'} features | mean (X) and {cfg['ellipse_n_std']:g}σ covariance ellipse")
+        save_fig(fig, folder / 'feature_pairs.png', cfg)
+    fig, ax = plt.subplots(figsize=(7, 6), layout='constrained')
+    draw_class_distribution(ax, s, cfg['dist_turn_column'], cfg['dist_radius_column'], cfg, logy=True)
+    ax.set(xlabel=f"{cfg['dist_turn_column']} [deg]", ylabel=f"{cfg['dist_radius_column']} [m]",
+           title=f"Segments | mean (X) and {cfg['ellipse_n_std']:g}σ covariance ellipse")
+    ax.legend(fontsize=7)
+    save_fig(fig, folder / 'heading_vs_radius.png', cfg)
 
 
 def collect_aligned(points, cfg):
@@ -533,6 +646,7 @@ def export_method(points, segment_ids, labels, out, cfg, summaries=None):
     if cfg['save_route_plots']:
         save_route_plots(p,out,cfg)
     plot_overlays(p,out,cfg)
+    plot_distributions(p,s,out,cfg,summaries is not None)
     return p,s
 
 

@@ -31,3 +31,26 @@ python DXT.py
 | `ports.py` | 港・湾の範囲 |
 | `analysis_utils.py` | 後処理用の関数（coord_conv を Python に移植した `caldistco` を含む） |
 | `port_classify.py`, `guideline.py`, `veering.py`, `CheckWindAssumption.py`, `ElementalManeuvering.py`, `MultiPlot.py` | 後処理（DXT の出力を使用）。入出力先を `output/<船名>/` に変更済み |
+
+## 操船状況（OS）の判定と `target_OS`
+`os_judge.py` の `INFO_AROUND_OS` が 1 分ごとの船速（`ships.py` の `speed_source` で選択）から判定する。
+パラメータは `DXT.py` の `min_speed`（0.5 kt）, `max_speed`（10 kt）, `interval`（10 分）。
+
+1. 速度で仮分類: `min_speed` 未満 → **2: rest**、`max_speed` 以上 → **1: run**、その間 → **0: unknown**
+2. `interval` 未満しか続かない run / rest は 0 に戻す
+3. 0 の区間を前後の状態で分類する
+
+| 番号 | 名前 | 前 → 後 | 意味 |
+|---|---|---|---|
+| 0 | unknown | — | 判定不能（ファイル先頭・末尾など前後が決まらない区間） |
+| 1 | run | — | 航行（`max_speed` 以上） |
+| 2 | rest | — | 停泊（`min_speed` 未満） |
+| 3 | beathing（berthing） | run → rest | 減速して停泊＝入港・着岸 |
+| 4 | unbeathing（unberthing） | rest → run | 停泊から加速＝離岸・出港 |
+| 5 | lowspeed1 | run → run | 航行中に `interval` を超える低速（狭水道・待機など）。`interval` 以下なら run |
+| 6 | lowspeed2 | rest → rest | 停泊 → 低速移動 → 停泊＝港内移動（シフト）など。`interval` 以下なら rest |
+
+- 日をまたぐ区間は `JUDGE_OS` が同じ規則で判定する。
+- `DXT.py` の `target_OS`（既定 `[3, 6]`）に含まれる OS の区間を切り出す。切り出し範囲は区間の開始から、次の OS に変わってから `margin`（20 分）後まで（次の変化・データ末尾が先ならそこまで）。
+- 切り出した区間は csv / movie として `日付_時刻_港名_操船状況` の名前で出力される（例: `..._beathing.csv`）。
+- 名前の綴り（`beathing` / `unbeathing`）はコード上の表記のまま。
