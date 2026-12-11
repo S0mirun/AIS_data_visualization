@@ -159,7 +159,7 @@ focused_port = [
     # Niigata_bay,
     # Ajigasawa_bay,
 ]
-focused_port = [overall] + BAY_LIST + PORT_LIST
+focused_port = [overall] + BAY_LIST + AREA_LIST + PORT_LIST
 
 ### parameters
 columns_list = ['date', 'Latitude', 'Longitude', 'time[min]', 'Psi[rad]']

@@ -50,7 +50,7 @@ print('rest points: ' + str(len(df_rest_all)))
 
 
 def ports_in_bay(bay):
-    return [v for v in vars(bay).values() if isinstance(v, type) and getattr(v, 'type', '') == 'port']
+    return [v for v in vars(bay).values() if isinstance(v, type) and getattr(v, 'type', '') in ('area', 'port')]
 
 
 #%%
