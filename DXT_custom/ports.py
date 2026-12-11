@@ -308,20 +308,20 @@ class Sakaide_bay:
         type = 'area'
     port_list = [port1]
 
-class Uno_bay:
-    gridspace = 1
+class Okayama_bay:
+    gridspace = 2
     minY_lat  = 34.40
     maxY_lat  = 34.65
     minY_long = 133.85
     maxY_long = 134.10
-    name = 'Uno'
+    name = 'Okayama'
     type = 'bay'
     class port1:
         gridspace = 2
         minY_lat  = 34.57
         maxY_lat  = 34.61
         minY_long = 133.94
-        maxY_long = 133.98
+        maxY_long = 134.04
         name = 'Okayama_port1'
         showname = 'port1'
         type = 'area'
@@ -1368,8 +1368,8 @@ class Sendai_bay:
     type = 'bay'
     class port1:
         gridspace = 2
-        minY_lat  = 38.4
-        maxY_lat  = 38.8
+        minY_lat  = 38.24
+        maxY_lat  = 38.28
         minY_long = 141.01
         maxY_long = 141.045
         name = 'Sendai_port1'
@@ -1406,8 +1406,8 @@ class Himeji_bay:
     type = 'bay'
     class port1:
         gridspace = 2
-        minY_lat  = 34.76
-        maxY_lat  = 34.81
+        minY_lat  = 34.75
+        maxY_lat  = 34.79
         minY_long = 134.45
         maxY_long = 134.49
         name = 'Himeji_port1'
@@ -1424,8 +1424,8 @@ class Himeji_bay:
         type = 'port'
     class port2:
         gridspace = 2
-        minY_lat  = 34.74
-        maxY_lat  = 34.78
+        minY_lat  = 34.75
+        maxY_lat  = 34.79
         minY_long = 134.58
         maxY_long = 134.62
         name = 'Himeji_port2'
