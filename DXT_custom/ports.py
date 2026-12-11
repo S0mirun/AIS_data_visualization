@@ -132,7 +132,7 @@ class Chiba_bay:
         name = 'Chiba_port3'
         showname = 'port3'
         type = 'area'
-    port_list = [port1A, port1B, port1C, port1D, port1E, port1F, port2A, port2B, port2C, port2D]
+    port_list = [port1A, port1B, port1C, port1D, port1E, port1F, port2A, port2B, port2C, port2D, port1, port2, port3]
 
 class Sakai_bay:
     gridspace = 2
@@ -187,7 +187,7 @@ class Sakai_bay:
         name = 'Sakai_port1C'
         showname = 'port1C'
         type = 'port'
-    port_list = [port1]
+    port_list = [port1, port1ABC, port1A, port1B, port1C]
 
 class Yokkaichi_bay:
     gridspace = 2
@@ -287,7 +287,7 @@ class Yokkaichi_bay:
         name = 'Yokkaichi_port2C'
         showname = 'port2C'
         type = 'port'
-    port_list = [port1A, port1B, port1C, port1D, port1E, port2A, port2B, port2C]
+    port_list = [port1A, port1B, port1C, port1D, port1E, port2A, port2B, port2C, port1, port2]
 
 class Sakaide_bay:
     gridspace = 2
@@ -389,7 +389,7 @@ class Hachinohe_bay:
         name = 'Hachinohe_port1C'
         showname = 'port1C'
         type = 'port'
-    port_list = [port1, port1A, port1B, port1C]
+    port_list = [port1, port1A, port1B, port1C, port1ABC]
 
 class Onahama_bay:
     gridspace = 1
@@ -520,7 +520,7 @@ class Kansai_bay:
         name = 'Kansai_port1C'
         showname = 'port1C'
         type = 'port'
-    port_list = [port1]
+    port_list = [port1, port1ABC, port1A, port1B, port1C]
 
 class Kashima_bay:
     gridspace = 1
@@ -653,7 +653,7 @@ class Akita_bay:
         name = 'Akita_port1A'
         showname = 'port1A'
         type = 'port'
-    port_list = [port1]
+    port_list = [port1, port1A]
 
 class Hannan_bay:
     gridspace = 2
@@ -806,7 +806,7 @@ class Tomakomai_bay:
         name = 'Tomakomai_port3'
         showname = 'port3'
         type = 'area'
-    port_list = [port1, port2]
+    port_list = [port1, port2, port3]
 
 class Shimoda_bay:
     gridspace = 1
@@ -1094,7 +1094,7 @@ class Kure_bay:
         name = 'Kure_port1A'
         showname = 'port1A'
         type = 'port'
-    port_list = [port1A]
+    port_list = [port1A, port1]
 
 class Kobe_bay:
     gridspace = 2
@@ -1182,7 +1182,7 @@ class Kushiro_bay:
         name = 'Kushiro_port1'
         showname = 'port1'
         type = 'area'
-    port_list = []
+    port_list = [port1]
 
 class Owase_bay:
     gridspace = 1
@@ -1346,7 +1346,7 @@ class Ube_bay:
         name = 'Ube_port1A'
         showname = 'port1A'
         type = 'port'
-    port_list = [port1]
+    port_list = [port1, port1A]
 
 class Ofunato_bay:
     gridspace = 1
@@ -1633,7 +1633,7 @@ class Ajigasawa_bay:
     port_list = []
 
 BAY_LIST = [
-    Chiba_bay, Sakai_bay, Yokkaichi_bay, Sakaide_bay, Uno_bay, Hachinohe_bay,
+    Chiba_bay, Sakai_bay, Yokkaichi_bay, Sakaide_bay, Okayama_bay, Hachinohe_bay,
     Onahama_bay, Shimokita_bay, Kisarazu_bay, Hakodate_bay, Kansai_bay, Kashima_bay,
     Kamogawa_bay, Aomori_bay, Choshi_bay, Kujukuri_bay, Kanazawa_bay, Akita_bay,
     Hannan_bay, Akashi_bay, Kamaishi_bay, Erimo_bay, Shimizu_bay, Wakayama_bay,
