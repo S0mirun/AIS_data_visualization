@@ -123,16 +123,7 @@ class Chiba_bay:
         name = 'Chiba_port2D'
         showname = 'port2D'
         type = 'port'
-    class port3:
-        gridspace = 2
-        minY_lat  = 35.5
-        maxY_lat  = 35.55
-        minY_long = 139.9
-        maxY_long = 139.95
-        name = 'Chiba_port3'
-        showname = 'port3'
-        type = 'area'
-    port_list = [port1A, port1B, port1C, port1D, port1E, port1F, port2A, port2B, port2C, port2D, port1, port2, port3]
+    port_list = [port1A, port1B, port1C, port1D, port1E, port1F, port2A, port2B, port2C, port2D, port1, port2]
 
 class Sakai_bay:
     gridspace = 2
@@ -309,7 +300,7 @@ class Sakaide_bay:
     port_list = [port1]
 
 class Okayama_bay:
-    gridspace = 2
+    gridspace = 1
     minY_lat  = 34.40
     maxY_lat  = 34.65
     minY_long = 133.85
@@ -318,8 +309,8 @@ class Okayama_bay:
     type = 'bay'
     class port1:
         gridspace = 2
-        minY_lat  = 34.57
-        maxY_lat  = 34.61
+        minY_lat  = 34.58
+        maxY_lat  = 34.62
         minY_long = 133.94
         maxY_long = 134.04
         name = 'Okayama_port1'
@@ -749,7 +740,16 @@ class Wakayama_bay:
     maxY_long = 135.20
     name = 'Wakayama'
     type = 'bay'
-    port_list = []
+    class port1:
+        gridspace = 2
+        minY_lat  = 34.18
+        maxY_lat  = 34.26
+        minY_long = 135.08
+        maxY_long = 135.16
+        name = 'Wakayama_port1'
+        showname = 'port1'
+        type = 'area'
+    port_list = [port1]
 
 class Kanmon_bay:
     gridspace = 2
