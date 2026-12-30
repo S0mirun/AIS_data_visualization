@@ -97,6 +97,10 @@ def _resample_1min(df, TIME, L, B, X_gps, Y_gps, speed_source='GPS'):
     WIND_DIRECTION_DEG     = np.zeros(step_len)
     WIND_VELOCITY_MPS      = np.zeros(step_len)
 
+    gyro_ok    = pd.to_numeric(df['ジャイロ方位'].astype(str).str.replace(r'\s+', '', regex=True), errors='coerce').notna().tolist()
+    GYRO_VALID = np.zeros(step_len, dtype=bool)
+    appended   = -1
+
     # replace string in dataframe to zero（'***.*' 等の欠測も 0。'+  0.0' のような空白は除いてから数値化）
     for name in _COLS_NUM:
         df[name] = pd.to_numeric(df[name].astype(str).str.replace(r'\s+', '', regex=True), errors='coerce').fillna(0)
@@ -115,6 +119,8 @@ def _resample_1min(df, TIME, L, B, X_gps, Y_gps, speed_source='GPS'):
                 '風向':[0.0],
                 '風速':[0.0]
             })
+        appended = len(df)
+        gyro_ok.append(False)
         df = pd.concat([df, df_last], ignore_index = True)
     error_sw = 1 # 0: AIS act, 1: AIS not act, 2: AIS not act from 00:00
     ni  = 0
@@ -149,19 +155,15 @@ def _resample_1min(df, TIME, L, B, X_gps, Y_gps, speed_source='GPS'):
             SHIP_SPEED_LOG[i]         = df['ログ船速'][ni]
             WIND_DIRECTION_DEG[i]     = df['風向'][ni]
             WIND_VELOCITY_MPS[i]      = df['風速'][ni]
-            error_sw = 0
+            GYRO_VALID[i]             = gyro_ok[ni]
+            error_sw = 1 if ni == appended else 0
             ni += 1
         elif i == 0 or error_sw == 2:
             error_sw = 2
         else:
-            NORTH_LATITUDE_DECIMAL[i] = NORTH_LATITUDE_DECIMAL[ni-(nni+1)]
-            EAST_LONGITUDE_DECIMAL[i] = EAST_LONGITUDE_DECIMAL[ni-(nni+1)]
-            HEAD_ANGLE_GPS[i]         = df['GPS方位'][ni-(nni+1)]
-            HEAD_ANGLE_GYRO[i]        = df['ジャイロ方位'][ni-(nni+1)]
-            SHIP_SPEED_GPS[i]         = df['GPS船速'][ni-(nni+1)]
-            SHIP_SPEED_LOG[i]         = df['ログ船速'][ni-(nni+1)]
-            WIND_DIRECTION_DEG[i]     = df['風向'][ni-(nni+1)]
-            WIND_VELOCITY_MPS[i]      = df['風速'][ni-(nni+1)]
+            for v in (NORTH_LATITUDE_DECIMAL, EAST_LONGITUDE_DECIMAL, HEAD_ANGLE_GPS, HEAD_ANGLE_GYRO,
+                      SHIP_SPEED_GPS, SHIP_SPEED_LOG, WIND_DIRECTION_DEG, WIND_VELOCITY_MPS):
+                v[i] = v[i-1]
             error_sw = 1
 
         if error_sw == 1 or error_sw == 2: # AIS not act
@@ -192,6 +194,9 @@ def _resample_1min(df, TIME, L, B, X_gps, Y_gps, speed_source='GPS'):
     else:
         raise ValueError(f"speed_source は 'GPS', 'LOG', 'POSITION' のいずれか: {speed_source}")
 
+    OBSERVED = np.ones(step_len, dtype=bool)
+    OBSERVED[np.asarray(AIS_OFF_i, dtype=int)] = False
+
     return {
     'TIME'                        : TIME
     , 'NORTH_LATITUDE_DECIMAL'    : NORTH_LATITUDE_DECIMAL
@@ -209,6 +214,8 @@ def _resample_1min(df, TIME, L, B, X_gps, Y_gps, speed_source='GPS'):
     , 'AIS_OFF_START'             : OFF_start
     , 'AIS_OFF_END'               : OFF_end
     , 'AIS_OFF_i'                 : AIS_OFF_i
+    , 'OBSERVED'                  : OBSERVED
+    , 'GYRO_VALID'                : GYRO_VALID & OBSERVED
     }
 
 

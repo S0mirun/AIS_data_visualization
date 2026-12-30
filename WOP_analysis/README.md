@@ -28,7 +28,7 @@ python WOP_analysis/main.py --ports Chiba --run-name rot3 --set rot_threshold_de
 
 ## 入力
 
-`output/<船名>/csv/_all/` の `*_beathing.csv`。なければ `output/<船名>/csv/` 以下を再帰検索する。
+`output/<船名>/stop_event/csv/_all/` の `*_beathing.csv`。なければ `output/<船名>/stop_event/csv/` 以下を再帰検索する。
 内容が同一のファイルは1航跡として扱い、`input_report.csv` の `duplicate_files` に記録する。
 CSV がない場合は `DXT_custom/DXT.py` を `CSV_SW = 0` で実行して作成する。
 
@@ -81,7 +81,9 @@ HMM は、収束しない場合、一方の状態の点数が `hmm_min_state_poi
 
 ## 注意点
 
-- 着桟 CSV は 10 kt を下回った時点から始まるため、それより沖側の変針は含まれない。錨泊などの停止も含まれ得る。
+- 着桟 CSV の始点は、錨地・バースの出発10分前または着桟の120分前である。それより前の変針は含まれない。
+- 着桟かどうか曖昧な候補は `csv_ambiguous/` にあり、既定では対象にしない。使う場合は `--input` で指定する。
+- 旧方式の CSV（`output/<船名>/csv/`）を使う場合も `--input` で指定する。
 - DXT は1分値に整形するときに欠測を補間する。補間された点は CSV だけでは完全に識別できない。
 - 1分間隔の入力では、WOP/POP の時刻の分解能も1分程度である。微分は前後の点を使うので、
   真の開始より1点早く、または閾値の大きさにより遅く検出され得る。`boundary_interval_s` で隣の点との間隔を確認できる。

@@ -78,63 +78,6 @@ def convert_to_xy(df, lat_origin, lon_origin, theta_berth):
     # xy_over_Lpp_df = xy_df / L
     # xy_over_Lpp_df.to_csv('test/{}_xy_over_Lpp.csv'.format(name))
 
-def CONNECT(dict_base, dict_add):
-    keylist = list(dict_base.keys())
-    # print(keylist)
-    for i in range(len(keylist)):
-        for key in list(dict_base.keys()):
-            base, add = dict_base[key], dict_add[key]
-            if isinstance(base, pd.DatetimeIndex):
-                dict_base[key] = pd.DatetimeIndex(
-                    np.concatenate([base.values, add.values])
-                )
-            elif isinstance(base, np.ndarray):
-                dict_base[key] = np.concatenate([base, add])
-            elif isinstance(base, pd.DataFrame):
-                dict_base[key] = pd.concat([base, add], ignore_index=True)
-            elif isinstance(base, list):
-                dict_base[key].extend(add)
-            else:
-                print(key, type(base))
-
-    return dict_base
-
-def JUDGE_OS(OS_base, OS_next, interval):
-    ### run, rest, unknown → run, rest, unknown 9 patern
-    last_OS_base  = 0
-    first_OS_next = 0
-    # get the OS_base's last OS
-    for i in range(len(OS_base)-1):
-        if not OS_base[-(i+1)] == 0:
-            last_OS_base  = OS_base[-(i+1)]
-            duration_0_base = i #[min]
-            break
-    # get the OS_next's first OS
-    for i in range(len(OS_next)):
-        if not OS_next[i] == 0:
-            first_OS_next  = OS_next[i]
-            duration_0_next = i #[min]
-            break
-    ### connect the OS overnight
-    # stay 1:run or 2: rest if the duration is shorter than the interval
-    duration_0 = duration_0_base + duration_0_next
-    OS_judged = 0
-    if (last_OS_base ==  first_OS_next) and duration_0 <= interval: # 1:run or 2: rest
-        OS_judged = last_OS_base
-    else:
-        if last_OS_base == 1 and first_OS_next == 1: #1:run to 1:run
-            OS_judged = 5 # 5:lowspeed1
-        elif last_OS_base == 1 and first_OS_next == 2: #1:run to 2:rest
-            OS_judged = 3 # 3:beathing
-        elif last_OS_base == 2 and first_OS_next == 1: #2:rest to 1:run
-            OS_judged = 4 # 4:unbeathing
-        elif last_OS_base == 2 and first_OS_next == 2: #2:rest to 2:rest
-            OS_judged = 6 # 6:lowspeed2
-
-    ### save the change of OS_base and OS_next
-    OS_base[-(duration_0_base):] = OS_judged
-    OS_next[:duration_0_next]  = OS_judged
-
 def INTERPOLATE(distance, speed, dx_range, dx):
     ## linear interpolation
     ## y = alpha * x + beta

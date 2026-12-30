@@ -9,8 +9,8 @@ from io_data import load_points
 from classify_maneuvers import angle_diff
 
 KT = 1852.0 / 3600.0
-SCOPE_NOTE = ('DXT切出しCSVは速力が10ktを下回った時点から始まるため沖側の変針を含まない。'
-              '錨泊等の停止も着桟として含まれ得る。1分値への整形時に補間された点は完全には識別できない。')
+SCOPE_NOTE = ('DXT切出しCSVの始点は錨地・バースの出発10分前または着桟120分前であり、それより前の変針を含まない。'
+              '1分値への整形時に補間された点は完全には識別できない。')
 
 
 class RouteExcluded(ValueError):

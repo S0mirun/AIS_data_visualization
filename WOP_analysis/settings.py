@@ -140,6 +140,10 @@ def ship_output_dir(cfg):
     return PROJECT_DIR / 'output' / cfg['ship_name']
 
 
+def csv_dir(cfg):
+    return ship_output_dir(cfg) / 'stop_event' / 'csv'
+
+
 def output_dir(cfg):
     out = Path(cfg['output_dir']).expanduser() if cfg['output_dir'] else ship_output_dir(cfg) / 'WOP_analysis'
     if cfg['run_name']:

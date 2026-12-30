@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from settings import PROJECT_DIR, relative_path, ship_output_dir
+from settings import PROJECT_DIR, csv_dir, relative_path
 
 from classify_maneuvers import numeric, parse_coord, read_csv, select_sensor
 
@@ -32,7 +32,7 @@ def find_files(cfg):
     if cfg['input_dir']:
         root = Path(cfg['input_dir']).expanduser().resolve()
     else:
-        root = ship_output_dir(cfg) / 'csv'
+        root = csv_dir(cfg)
         if not ports and any((root / '_all').rglob(pattern)):
             root = root / '_all'
     if not root.is_dir():
