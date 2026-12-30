@@ -1,0 +1,7 @@
+numpy
+pandas>=2.0
+matplotlib>=3.7
+pyproj
+scikit-learn
+hmmlearn
+shapely>=2.1
